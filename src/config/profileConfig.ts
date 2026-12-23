@@ -23,7 +23,7 @@ export const profileConfig: ProfileConfig = {
 		{
 			name: "Telegram",
 			icon: "fa7-brands:telegram",
-			url: "https://t.me/Birdy_man1",
+			url: "https://t.me/onemoresub",
 		},
 		{
 			name: "Email",
