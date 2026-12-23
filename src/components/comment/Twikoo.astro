@@ -23,7 +23,78 @@ const config = {
 		const ROOT_MARGIN = "200px";
 
 		let observer = null;
+		let nickObserver = null;
+		let cachedAnonToken = "";
+		let cachedAnonNick = "";
 		let twikooLoaded = false;
+
+		function applyAnonNickToInputs(commentEl, anonNick) {
+			if (!commentEl || !anonNick) {
+				return;
+			}
+			const inputs = commentEl.querySelectorAll('input[name="nick"]');
+			for (const input of inputs) {
+				const placeholder = `留空：${anonNick}`;
+				if (input.placeholder !== placeholder) {
+					input.placeholder = placeholder;
+					input.title = `留空将自动使用你的固定随机昵称：${anonNick}`;
+				}
+			}
+		}
+
+		async function syncAnonNickHint(commentEl, envId, attempt = 0) {
+			if (!commentEl || !envId) {
+				return;
+			}
+			const token = localStorage.getItem("twikoo-access-token");
+			if (!token) {
+				if (attempt < 10) {
+					setTimeout(() => {
+						syncAnonNickHint(commentEl, envId, attempt + 1);
+					}, 300);
+				}
+				return;
+			}
+
+			try {
+				if (cachedAnonToken !== token || !cachedAnonNick) {
+					const resp = await fetch(envId, {
+						method: "POST",
+						headers: { "Content-Type": "application/json" },
+						body: JSON.stringify({
+							event: "GET_CONFIG",
+							accessToken: token,
+						}),
+					});
+					if (!resp.ok) {
+						return;
+					}
+					const data = await resp.json();
+					const nick = data?.config?.ANON_NICK;
+					if (typeof nick === "string" && nick) {
+						cachedAnonToken = token;
+						cachedAnonNick = nick;
+					}
+				}
+
+				if (!cachedAnonNick) {
+					return;
+				}
+				applyAnonNickToInputs(commentEl, cachedAnonNick);
+				if (nickObserver) {
+					nickObserver.disconnect();
+				}
+				nickObserver = new MutationObserver(() => {
+					applyAnonNickToInputs(commentEl, cachedAnonNick);
+				});
+				nickObserver.observe(commentEl, {
+					childList: true,
+					subtree: true,
+				});
+			} catch (error) {
+				console.warn("[Twikoo] 获取随机昵称提示失败:", error);
+			}
+		}
 
 		function getCurrentPath() {
 			const pathname = window.location.pathname;
@@ -78,6 +149,7 @@ const config = {
 				commentEl.innerHTML = "";
 				const dynamicConfig = createTwikooConfig();
 				await twikoo.init(dynamicConfig);
+				syncAnonNickHint(commentEl, dynamicConfig.envId);
 			} catch (error) {
 				console.error("[Twikoo] 初始化失败:", error);
 			}
@@ -87,6 +159,10 @@ const config = {
 			if (observer) {
 				observer.disconnect();
 				observer = null;
+			}
+			if (nickObserver) {
+				nickObserver.disconnect();
+				nickObserver = null;
 			}
 			if (window.swup?.hooks) {
 				window.swup.hooks.off("content:replace", initTwikoo);
