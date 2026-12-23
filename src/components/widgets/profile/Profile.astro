@@ -62,10 +62,10 @@ import TypewriterText from "../../atoms/typewriter-text/TypewriterText.astro";
 				profileConfig.links.length > 1 &&
 					profileConfig.links.map((item) => (
 						<a
-							rel="me"
+							rel={item.url.startsWith("mailto:") ? undefined : "me"}
 							aria-label={item.name}
 							href={item.url}
-							target="_blank"
+							target={item.url.startsWith("mailto:") ? undefined : "_blank"}
 							class="btn-regular rounded-lg h-10 w-10 active:scale-90"
 						>
 							<Icon name={item.icon} class="text-[1.5rem]" />
@@ -75,10 +75,10 @@ import TypewriterText from "../../atoms/typewriter-text/TypewriterText.astro";
 			{
 				profileConfig.links.length == 1 && (
 					<a
-						rel="me"
+						rel={profileConfig.links[0].url.startsWith("mailto:") ? undefined : "me"}
 						aria-label={profileConfig.links[0].name}
 						href={profileConfig.links[0].url}
-						target="_blank"
+						target={profileConfig.links[0].url.startsWith("mailto:") ? undefined : "_blank"}
 						class="btn-regular rounded-lg h-10 gap-2 px-3 font-bold active:scale-95"
 					>
 						<Icon

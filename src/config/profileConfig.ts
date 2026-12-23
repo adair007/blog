@@ -4,7 +4,7 @@ import type { ProfileConfig } from "../types/config";
 export const profileConfig: ProfileConfig = {
 	avatar: "assets/images/blogphoto.jpeg", // 相对于 /src 目录。如果以 '/' 开头，则相对于 /public 目录
 	name: "普通人爱叨叨",
-	bio: "看我就能知道为什么我是普通人了",
+	bio: "所见 所思 所想 所信",
 	typewriter: {
 		enable: false, // 启用个人简介打字机效果
 		speed: 80, // 打字速度（毫秒）
@@ -23,13 +23,13 @@ export const profileConfig: ProfileConfig = {
 		{
 			name: "Telegram",
 			icon: "fa7-brands:telegram",
-			url: "@Birdy_man1",
+			url: "https://t.me/Birdy_man1",
 		},
 		{
 			name: "Email",
 			icon: "fa7-solid:envelope",
-			url: "bird_man1@gmail.com",
+			url: "mailto:bird_man1@gmail.com",
 		},
-        
+
 	],
 };
